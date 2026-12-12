@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر الخلية الحيّة — لعبة أنشطة الخلية</title>
+  <style>
+    :root {
+      --bg-page: #f2f7f5;
+      --bg-card: #ffffff;
+      --bg-soft: #e8f2ee;
+      --text-main: #1f332d;
+      --text-muted: #546e66;
+      --primary: #2a7b6f;
+      --primary-dark: #1d5b52;
+      --accent: #3b82a6;
+      --success: #2e8b57;
+      --success-bg: #e7f6ed;
+      --warning: #c97a16;
+      --warning-bg: #fff5e6;
+      --danger: #c0392b;
+      --danger-bg: #fdecea;
+      --border: #d5e4de;
+      --shadow: 0 10px 28px rgba(31, 51, 45, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #e6f3ee, var(--bg-page) 55%, #eaf1f6);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px 14px 40px;
+    }
+
+    .app-container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #d8efe8, #cde4f0);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      border: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill span.val {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .sound-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      background: #dcebe5;
+    }
+
+    /* شريط التقدم */
+    .progress-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(31, 51, 45, 0.04);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e6efec;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #439b8d);
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    /* شبكة اللعب الرئيسية */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .scenario-tag {
+      display: inline-block;
+      background: #e3f0f6;
+      color: #235d7a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .scenario-title {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      color: var(--text-main);
+    }
+
+    .scenario-desc {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* منطقة الخلية التفاعلية (هدف الإفلات) */
+    .cell-dropzone {
+      position: relative;
+      background: linear-gradient(160deg, #eff8f4 0%, #e7f2f8 100%);
+      border: 2.5px dashed #7fb3a6;
+      border-radius: 26px;
+      padding: 24px 18px;
+      text-align: center;
+      transition: all 0.25s ease;
+      min-height: 215px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .cell-dropzone.drag-over {
+      border-color: var(--primary);
+      background: linear-gradient(160deg, #dff2ea 0%, #d7ebf6 100%);
+      transform: scale(1.015);
+      box-shadow: 0 0 0 6px rgba(42, 123, 111, 0.12);
+    }
+
+    .cell-dropzone.pulse-success {
+      border-style: solid;
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .cell-dropzone.pulse-error {
+      border-style: solid;
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .cell-visual {
+      font-size: 3.1rem;
+      line-height: 1.1;
+      filter: drop-shadow(0 6px 10px rgba(31, 51, 45, 0.1));
+    }
+
+    .cell-state-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      max-width: 95%;
+    }
+
+    .drop-hint {
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* صندوق الأدوات / العمليات الخلوية */
+    .tools-heading {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    .tools-sub {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .tools-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tool-card {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: grab;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(42, 123, 111, 0.1);
+    }
+
+    .tool-card:active {
+      cursor: grabbing;
+    }
+
+    .tool-card.selected {
+      border-color: var(--primary-dark);
+      background: #d8ece4;
+      box-shadow: 0 0 0 3px rgba(42, 123, 111, 0.16);
+    }
+
+    .tool-card.disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .tool-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .tool-emoji {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .tool-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .tool-mini {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .apply-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .apply-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* صندوق التغذية الراجعة */
+    .feedback-box {
+      margin-top: 16px;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: none;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-bg);
+      border-color: #9fd4b5;
+      color: #1b5434;
+    }
+
+    .feedback-box.wrong {
+      background: var(--warning-bg);
+      border-color: #f0c98a;
+      color: #6e4208;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+    }
+
+    .feedback-text {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .actions-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #dcebe5;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* شاشة الختام */
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .summary-card.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .summary-badge {
+      font-size: 3.2rem;
+      margin-bottom: 8px;
+    }
+
+    .summary-card h2 {
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+      font-size: 1.5rem;
+    }
+
+    .summary-card p {
+      color: var(--text-muted);
+      max-width: 540px;
+      margin: 0 auto 22px;
+    }
+
+    .summary-stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🔬</div>
+        <div>
+          <h1>مختبر الخلية الحيّة</h1>
+          <p>أنشطة الخلية • علوم ثالث متوسط (المنهج السعودي)</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-pill">النقاط: <span class="val" id="scoreVal">0</span></div>
+        <div class="stat-pill">السلسلة: <span class="val" id="streakVal">0 🔥</span></div>
+        <button class="sound-btn" id="soundToggle" type="button" title="تشغيل أو كتم الصوت">
+          🔊 الصوت مفعل
+        </button>
+      </div>
+    </header>
+
+    <!-- شريط التقدم -->
+    <section class="progress-wrap" aria-label="تقدم المرحلة">
+      <div class="progress-meta">
+        <span id="stageLabel">المهمة 1 من 8</span>
+        <span id="balanceLabel">توازن الخلية: مستقر</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- ساحة اللعب -->
+    <main class="game-grid" id="gameBoard">
+      <!-- يسار / يمين حسب RTL: وصف الحالة ومنطقة الخلية -->
+      <section class="panel">
+        <span class="scenario-tag" id="scenarioTag">موازنة حيوية</span>
+        <h2 class="scenario-title" id="scenarioTitle">عنوان المهمة</h2>
+        <p class="scenario-desc" id="scenarioDesc">وصف الحالة داخل الخلية...</p>
+
+        <div
+          class="cell-dropzone"
+          id="cellDropzone"
+          role="region"
+          aria-label="منطقة إفلات العملية الحيوية داخل الخلية"
+        >
+          <div class="cell-visual" id="cellVisual">🫧</div>
+          <div class="cell-state-box" id="cellStateBox">حالة الخلية الحالية</div>
+          <div class="drop-hint" id="dropHint">اسحب العملية المناسبة هنا أو اضغط «تطبيق»</div>
+        </div>
+
+        <div class="feedback-box" id="feedbackBox" aria-live="polite">
+          <div class="feedback-title" id="feedbackTitle"></div>
+          <p class="feedback-text" id="feedbackText"></p>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn-secondary" id="hintBtn" type="button">💡 تلميح علمي</button>
+          <button class="btn-primary" id="nextBtn" type="button" disabled>المهمة التالية ←</button>
+        </div>
+      </section>
+
+      <!-- صندوق العمليات الخلوية -->
+      <aside class="panel">
+        <h3 class="tools-heading">صندوق العمليات الخلوية</h3>
+        <p class="tools-sub">اختر أو اسحب العملية التي تحل حالة الخلية بدقة:</p>
+        <div class="tools-list" id="toolsList"></div>
+      </aside>
+    </main>
+
+    <!-- شاشة الختام -->
+    <section class="summary-card" id="summaryCard">
+      <div class="summary-badge" id="summaryBadge">🏆</div>
+      <h2 id="summaryTitle">أحسنت يا مهندس الخلية!</h2>
+      <p id="summaryDesc">لقد أتممت جميع المهام الحيوية بنجاح.</p>
+      <div class="summary-stats">
+        <div class="stat-pill">المجموع النهائي: <span class="val" id="finalScore">0</span></div>
+        <div class="stat-pill">الإجابات الصحيحة من أول مرة: <span class="val" id="firstTryVal">0 / 8</span></div>
+      </div>
+      <button class="btn-primary" id="restartBtn" type="button">🔄 لعب جولة جديدة</button>
+    </section>
+  </div>
+
+  <script>
+    // الأدوات / العمليات الخلوية المتاحة في الدرس
+    const TOOLS = [
+      {
+        id: "diffusion",
+        name: "الانتشار",
+        mini: "من التركيز العالي إلى المنخفض",
+        emoji: "💨",
+        hint: "تتحرك الجزيئات تلقائياً من المنطقة الأكثر تركيزاً إلى الأقل تركيزاً دون الحاجة لطاقة."
+      },
+      {
+        id: "osmosis",
+        name: "الأسموزية",
+        mini: "انتشار الماء عبر غشاء شبه منفذ",
+        emoji: "💧",
+        hint: "فكّر في حركة جزيئات الماء عبر الغشاء البلازمي نحو التركيز الأعلى للمواد المذابة."
+      },
+      {
+        id: "active_transport",
+        name: "النقل النشط",
+        mini: "من التركيز المنخفض للعالي بطاقة (ATP)",
+        emoji: "⚡",
+        hint: "الخلية تحتاج هنا لضخ مادة عكس تدرج التركيز وتملك طاقة جاهزة لذلك."
+      },
+      {
+        id: "photosynthesis",
+        name: "البناء الضوئي",
+        mini: "إنتاج الغذاء والأكسجين في البلاستيدات",
+        emoji: "🌿",
+        hint: "تحدث هذه العملية في البلاستيدات الخضراء باستخدام ضوء الشمس والماء وثاني أكسيد الكربون."
+      },
+      {
+        id: "cellular_respiration",
+        name: "التنفس الخلوي",
+        mini: "تحرير الطاقة (ATP) من الجلوكوز",
+        emoji: "🔋",
+        hint: "تحلل الميتوكندريا السكر بوجود الأكسجين لتحرير طاقة قابلة للاستخدام."
+      },
+      {
+        id: "mitosis",
+        name: "الانقسام الخلوي",
+        mini: "تضاعف الخلية للنمو والتعويض",
+        emoji: "🧬",
+        hint: "الخلية بحاجة لإنتاج خلية جديدة مماثلة لها لتعويض التالف أو زيادة النمو."
+      }
+    ];
+
+    // سيناريوهات مستوحاة من درس أنشطة الخلية (ثالث متوسط - المنهج السعودي)
+    const SCENARIOS = [
+      {
+        tag: "النقل السلبي",
+        title: "نشر عطر أو جزيئات غاز من تركيز مرتفع",
+        desc: "توجد جزيئات مادة بتركيز عالٍ في زاوية، وتركيز منخفض في الزاوية المقابلة، وتتحرك عشوائياً حتى تتساوى دون صرف طاقة.",
+        visual: "🧪 ➡️ 🫧",
+        state: "تركيز غير متساوٍ — لا توجد حاجة لصرف طاقة",
+        correctId: "diffusion",
+        explanation: "الانتشار هو حركة الجزيئات من المناطق ذات التركيز المرتفع إلى المناطق ذات التركيز المنخفض حتى يحدث التوازن."
+      },
+      {
+        tag: "حركة الماء",
+        title: "انتقال الماء عبر الغشاء البلازمي",
+        desc: "تربة رطبة تحيط بجذور نبات، والماء ينتقل عبر الغشاء شبه المنفذ نحو داخل الخلايا ذات التركيز الأعلى من الأملاح.",
+        visual: "🌱 💧",
+        state: "حركة جزيئات الماء عبر غشاء شبه منفذ",
+        correctId: "osmosis",
+        explanation: "الأسموزية حالة خاصة من الانتشار تختص بانتقال جزيئات الماء عبر غشاء شبه منفذ."
+      },
+      {
+        tag: "عكس التدرج",
+        title: "سحب معادن نادرة إلى داخل الخلية",
+        desc: "تركيز معدن مهم منخفض جداً خارج الخلية ومرتفع داخلها، ومع ذلك تحتاج الخلية لإدخاله وتستهلك طاقة ATP.",
+        visual: "🔋 ⬆️ 🧲",
+        state: "من تركيز منخفض إلى مرتفع + استهلاك طاقة",
+        correctId: "active_transport",
+        explanation: "يستخدم النقل النشط الطاقة لنقل المواد من التركيز المنخفض إلى التركيز المرتفع."
+      },
+      {
+        tag: "الغذاء في النبات",
+        title: "تحويل الطاقة الضوئية إلى غذاء",
+        desc: "ورقة نبات معرّضة لضوء الشمس، وتمتص الماء وثاني أكسيد الكربون لتصنيع السكر وتطلق الأكسجين.",
+        visual: "☀️ 🌱 ➡️ 🍬",
+        state: "البلاستيدات الخضراء نشطة في وجود الضوء",
+        correctId: "photosynthesis",
+        explanation: "في البناء الضوئي تتحول الطاقة الضوئية إلى طاقة كيميائية مخزنة في الغذاء (الجلوكوز) وينتج الأكسجين."
+      },
+      {
+        tag: "إنتاج الطاقة",
+        title: "توليد طاقة (ATP) من سكر الجلوكوز",
+        desc: "خلية عضلية نشطة تحتاج إلى طاقة فورية لأداء عملها، فتقوم بتفكيك الجلوكوز بوجود الأكسجين.",
+        visual: "🍬 + O₂ ➡️ ⚡",
+        state: "تحرير الطاقة المخزنة في الغذاء داخل الخلية",
+        correctId: "cellular_respiration",
+        explanation: "التنفس الخلوي يحلل الجلوكوز بوجود الأكسجين لتحرير الطاقة التي تستخدمها الخلية في أنشطتها."
+      },
+      {
+        tag: "النمو والتعويض",
+        title: "التئام جرح بسيط في الجلد",
+        desc: "تعرضت طبقة الجلد لخدش خفيف، وتحتاج الخلايا المجاورة لتكوين خلايا جديدة مماثلة لتعويض الخلايا التالفة.",
+        visual: "🫧 ➡️ 🫧🫧",
+        state: "الحاجة إلى خلايا جديدة للنمو والتعويض",
+        correctId: "mitosis",
+        explanation: "يساعد الانقسام الخلوي المخلوقات الحية على النمو وتعويض الخلايا التالفة أو المفقودة."
+      },
+      {
+        tag: "مقارنة سريعة",
+        title: "ضخ أيونات للخارج رغم قلة تركيزها بالخارج",
+        desc: "الخلية تطرد أيونات زائدة إلى خارجها حيث التركيز أعلى أصلاً، وتعتمد على بروتينات ناقلة وطاقة خلوية.",
+        visual: "⚡ ➡️ 📤",
+        state: "ضخ نشط عكس فرق التركيز",
+        correctId: "active_transport",
+        explanation: "عندما تتحرك المواد من التركيز الأقل إلى الأعلى مستخدمة الطاقة، فهذه عملية نقل نشط."
+      },
+      {
+        tag: "تكامل الأنشطة",
+        title: "توفير وقود الخلية بعد تناول الغذاء",
+        desc: "بعد وصول الجلوكوز والأكسجين إلى الخلية، تبدأ خطوة تفكيك الغذاء لإطلاق الطاقة اللازمة لبقية العمليات.",
+        visual: "⚙️ 🔋",
+        state: "تحويل الغذاء إلى طاقة قابلة للاستخدام",
+        correctId: "cellular_respiration",
+        explanation: "التنفس الخلوي هو العملية التي تحرر الطاقة من الغذاء لتشغيل أنشطة الخلية المختلفة."
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let firstTryCount = 0;
+    let attemptsOnCurrent = 0;
+    let solvedCurrent = false;
+    let selectedToolId = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // عناصر الواجهة
+    const scoreVal = document.getElementById("scoreVal");
+    const streakVal = document.getElementById("streakVal");
+    const soundToggle = document.getElementById("soundToggle");
+    const stageLabel = document.getElementById("stageLabel");
+    const balanceLabel = document.getElementById("balanceLabel");
+    const progressFill = document.getElementById("progressFill");
+    const scenarioTag = document.getElementById("scenarioTag");
+    const scenarioTitle = document.getElementById("scenarioTitle");
+    const scenarioDesc = document.getElementById("scenarioDesc");
+    const cellDropzone = document.getElementById("cellDropzone");
+    const cellVisual = document.getElementById("cellVisual");
+    const cellStateBox = document.getElementById("cellStateBox");
+    const dropHint = document.getElementById("dropHint");
+    const toolsList = document.getElementById("toolsList");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackText = document.getElementById("feedbackText");
+    const hintBtn = document.getElementById("hintBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const gameBoard = document.getElementById("gameBoard");
+    const summaryCard = document.getElementById("summaryCard");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "ok") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.23);
+        } else if (type === "err") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(260, audioCtx.currentTime);
+          osc.frequency.linearRampToValueAtTime(190, audioCtx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.21);
+        }
+      } catch (e) {
+        // تجاهل قيود الصوت في بعض المتصفحات
+      }
+    }
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 الصوت مفعل" : "🔇 الصوت مكتوم";
+    });
+
+    function renderTools() {
+      toolsList.innerHTML = "";
+      TOOLS.forEach((tool) => {
+        const card = document.createElement("div");
+        card.className = "tool-card" + (selectedToolId === tool.id ? " selected" : "") + (solvedCurrent ? " disabled" : "");
+        card.draggable = !solvedCurrent;
+        card.dataset.toolId = tool.id;
+
+        card.innerHTML = `
+          <div class="tool-info">
+            <div class="tool-emoji">${tool.emoji}</div>
+            <div>
+              <div class="tool-name">${tool.name}</div>
+              <div class="tool-mini">${tool.mini}</div>
+            </div>
+          </div>
+          <button class="apply-btn" type="button">تطبيق</button>
+        `;
+
+        card.addEventListener("dragstart", (e) => {
+          if (solvedCurrent) return;
+          selectedToolId = tool.id;
+          e.dataTransfer.setData("text/plain", tool.id);
+          highlightSelectedCard();
+        });
+
+        card.addEventListener("click", () => {
+          if (solvedCurrent) return;
+          selectedToolId = tool.id;
+          highlightSelectedCard();
+          evaluateTool(tool.id);
+        });
+
+        toolsList.appendChild(card);
+      });
+    }
+
+    function highlightSelectedCard() {
+      document.querySelectorAll(".tool-card").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.toolId === selectedToolId);
+      });
+    }
+
+    function loadScenario() {
+      const item = SCENARIOS[currentIndex];
+      solvedCurrent = false;
+      attemptsOnCurrent = 0;
+      selectedToolId = null;
+
+      stageLabel.textContent = `المهمة ${currentIndex + 1} من ${SCENARIOS.length}`;
+      balanceLabel.textContent = "توازن الخلية: بانتظار العملية";
+      progressFill.style.width = `${(currentIndex / SCENARIOS.length) * 100}%`;
+
+      scenarioTag.textContent = item.tag;
+      scenarioTitle.textContent = item.title;
+      scenarioDesc.textContent = item.desc;
+      cellVisual.textContent = item.visual;
+      cellStateBox.textContent = item.state;
+      dropHint.textContent = "اسحب العملية المناسبة هنا أو اضغط عليها لتطبيقها";
+
+      cellDropzone.classList.remove("pulse-success", "pulse-error");
+      feedbackBox.className = "feedback-box";
+      feedbackTitle.textContent = "";
+      feedbackText.textContent = "";
+
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentIndex === SCENARIOS.length - 1 ? "عرض النتيجة النهائية ←" : "المهمة التالية ←";
+
+      renderTools();
+    }
+
+    function evaluateTool(toolId) {
+      if (solvedCurrent) return;
+      const item = SCENARIOS[currentIndex];
+      const chosenTool = TOOLS.find((t) => t.id === toolId);
+      attemptsOnCurrent += 1;
+
+      if (toolId === item.correctId) {
+        solvedCurrent = true;
+        const gained = attemptsOnCurrent === 1 ? 15 + streak * 5 : 10;
+        score += gained;
+        streak += 1;
+        if (attemptsOnCurrent === 1) firstTryCount += 1;
+
+        scoreVal.textContent = score;
+        streakVal.textContent = `${streak} 🔥`;
+        balanceLabel.textContent = "توازن الخلية: متوازن ومستقر ✅";
+
+        cellDropzone.classList.remove("pulse-error");
+        cellDropzone.classList.add("pulse-success");
+        dropHint.textContent = `تم تطبيق (${chosenTool.name}) بنجاح!`;
+
+        feedbackBox.className = "feedback-box show correct";
+        feedbackTitle.textContent = `ممتاز! إجابة صحيحة (+${gained} نقطة)`;
+        feedbackText.textContent = item.explanation;
+
+        nextBtn.disabled = false;
+        playTone("ok");
+        renderTools();
+      } else {
+        streak = 0;
+        streakVal.textContent = "0 🔥";
+        balanceLabel.textContent = "توازن الخلية: يحتاج مراجعة ⚠️";
+
+        cellDropzone.classList.remove("pulse-success");
+        cellDropzone.classList.add("pulse-error");
+        setTimeout(() => cellDropzone.classList.remove("pulse-error"), 450);
+
+        feedbackBox.className = "feedback-box show wrong";
+        feedbackTitle.textContent = `«${chosenTool.name}» ليس الخيار الأنسب هنا`;
+        feedbackText.textContent = chosenTool.hint;
+
+        playTone("err");
+      }
+    }
+
+    // أحداث السحب والإفلات على منطقة الخلية
+    cellDropzone.addEventListener("dragover", (e) => {
+      if (solvedCurrent) return;
+      e.preventDefault();
+      cellDropzone.classList.add("drag-over");
+    });
+
+    cellDropzone.addEventListener("dragleave", () => {
+      cellDropzone.classList.remove("drag-over");
+    });
+
+    cellDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      cellDropzone.classList.remove("drag-over");
+      if (solvedCurrent) return;
+      const droppedId = e.dataTransfer.getData("text/plain") || selectedToolId;
+      if (droppedId) {
+        evaluateTool(droppedId);
+      }
+    });
+
+    hintBtn.addEventListener("click", () => {
+      const item = SCENARIOS[currentIndex];
+      const correctTool = TOOLS.find((t) => t.id === item.correctId);
+      feedbackBox.className = "feedback-box show wrong";
+      feedbackTitle.textContent = "💡 تلميح علمي";
+      feedbackText.textContent = correctTool.hint;
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (!solvedCurrent) return;
+      if (currentIndex < SCENARIOS.length - 1) {
+        currentIndex += 1;
+        loadScenario();
+      } else {
+        showSummary();
+      }
+    });
+
+    function showSummary() {
+      progressFill.style.width = "100%";
+      gameBoard.style.display = "none";
+      summaryCard.classList.add("show");
+
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("firstTryVal").textContent = `${firstTryCount} / ${SCENARIOS.length}`;
+
+      const ratio = firstTryCount / SCENARIOS.length;
+      const badge = document.getElementById("summaryBadge");
+      const title = document.getElementById("summaryTitle");
+      const desc = document.getElementById("summaryDesc");
+
+      if (ratio >= 0.75) {
+        badge.textContent = "🏆";
+        title.textContent = "رائع جداً! إتقان مميز لأنشطة الخلية";
+        desc.textContent = "أظهرت فهماً ممتازاً للانتشار والأسموزية والنقل النشط والبناء الضوئي والتنفس الخلوي والانقسام الخلوي.";
+      } else if (ratio >= 0.5) {
+        badge.textContent = "🌟";
+        title.textContent = "عمل جيد جداً! خطوة ممتازة نحو الإتقان";
+        desc.textContent = "أنهيت جميع المهام بنجاح، ويمكنك إعادة المحاولة لتعزيز سرعتك ودقتك في التمييز بين العمليات الخلوية.";
+      } else {
+        badge.textContent = "🔬";
+        title.textContent = "بداية موفقة في مختبر الخلية!";
+        desc.textContent = "راجعت معظم المفاهيم المهمة في الدرس، وجولة أخرى ستجعلك تفرق بينها بسهولة وثقة.";
+      }
+    }
+
+    restartBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      firstTryCount = 0;
+      scoreVal.textContent = "0";
+      streakVal.textContent = "0 🔥";
+      summaryCard.classList.remove("show");
+      gameBoard.style.display = "grid";
+      loadScenario();
+    });
+
+    // بدء اللعبة
+    loadScenario();
+  </script>
+</body>
+</html>
